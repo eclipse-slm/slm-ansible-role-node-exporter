@@ -1,16 +1,26 @@
 ---
-- name: Set Download and binary name (amd64)
-  ansible.builtin.set_fact:
-    download_url: "https://github.com/prometheus/node_exporter/releases/download/v{{ node_exporter_version }}/node_exporter-{{ node_exporter_version }}.linux-amd64.tar.gz"
-    binary_path: "{{ download_path }}node_exporter-{{ node_exporter_version }}.linux-amd64/node_exporter"
-  when:
-    - ansible_distribution != 'Debian'
-    - ansible_lsb.id != 'Raspbian'
+- name: "Check if architecture is supported"
+  block:
+    - name: "Set Download and binary name (amd64)"
+      ansible.builtin.set_fact:
+        download_url: "https://github.com/prometheus/node_exporter/releases/download/v{{ node_exporter_version }}/node_exporter-{{ node_exporter_version }}.linux-amd64.tar.gz"
+        binary_path: "{{ download_path }}node_exporter-{{ node_exporter_version }}.linux-amd64/node_exporter"
+      when: ansible_facts['architecture'] == 'x86_64'
 
-- name: Set Download and binary name (armv7)
-  ansible.builtin.set_fact:
-    download_url: "https://github.com/prometheus/node_exporter/releases/download/v{{ node_exporter_version }}/node_exporter-{{ node_exporter_version }}.linux-armv7.tar.gz"
-    binary_path: "{{ download_path }}node_exporter-{{ node_exporter_version }}.linux-armv7/node_exporter"
-  when:
-    - ansible_distribution == 'Debian'
-    - ansible_lsb.id == 'Raspbian'
+    - name: "Set Download and binary name (armv7)"
+      ansible.builtin.set_fact:
+        download_url: "https://github.com/prometheus/node_exporter/releases/download/v{{ node_exporter_version }}/node_exporter-{{ node_exporter_version }}.linux-armv7.tar.gz"
+        binary_path: "{{ download_path }}node_exporter-{{ node_exporter_version }}.linux-armv7/node_exporter"
+      when: ansible_facts['architecture'] == 'armv7l'
+
+    - name: "Set Download and binary name (ARM 64-bit)"
+      ansible.builtin.set_fact:
+        download_url: "https://github.com/prometheus/node_exporter/releases/download/v{{ node_exporter_version }}/node_exporter-{{ node_exporter_version }}.linux-arm64.tar.gz"
+        binary_path: "{{ download_path }}node_exporter-{{ node_exporter_version }}.linux-arm64/node_exporter"
+      when: ansible_facts['architecture'] in ['aarch64', 'arm64']
+  when: ansible_facts['architecture'] in supported_architectures
+
+- name: "Architecture not supported"
+  fail:
+    msg: "Unsupported architecture '{{ ansible_facts['architecture'] }}', supported architectures are: {{ supported_architectures }}"
+  when: ansible_facts['architecture'] not in supported_architectures

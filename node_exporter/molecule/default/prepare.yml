@@ -1,0 +1,7 @@
+---
+- name: PREPARE | INSTALL
+  hosts: slm-ansible-role-node-exporter-ubuntu2004:slm-ansible-role-node-exporter-ubuntu1804
+  gather_facts: false
+  become: true
+  roles:
+    - python

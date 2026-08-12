@@ -5,7 +5,7 @@
 - name: "Stop node_exporter service"
   ansible.builtin.systemd:
     state: stopped
-    daemon_reload: yes
+    daemon_reload: true
     name: node_exporter
   register: stop_service_result
   failed_when: false
@@ -25,9 +25,9 @@
 - name: "Restart firewalld service (RedHat)"
   ansible.builtin.systemd:
     state: restarted
-    daemon_reload: yes
+    daemon_reload: true
     name: firewalld
-  when: ansible_os_family == "RedHat"
+  when: ansible_fact['os_family'] == "RedHat"
   changed_when: false
 
 - name: "Remove service file"

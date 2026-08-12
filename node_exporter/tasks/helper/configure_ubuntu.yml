@@ -1,7 +1,13 @@
 ---
-- name: Install wget unzip tar
-  apt:
+- name: Install wget unzip tar (apt)
+  ansible.builtin.apt:
     name:
       - wget
       - unzip
       - tar
+    update_cache: true
+  register: install_apt_packages
+  ignore_errors: true
+
+- name: Install wget unzip tar (shell)
+  ansible.builtin.shell: apt update && apt install -y wget unzip tar

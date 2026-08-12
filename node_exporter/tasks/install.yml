@@ -21,7 +21,7 @@
 
 - name: Configure Ubuntu Guest
   ansible.builtin.include_tasks: helper/configure_ubuntu.yml
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
 
 - name: "Check download file"
   ansible.builtin.stat:
@@ -34,6 +34,9 @@
     dest: "{{ download_path }}{{download_file_name}}"
     owner: "{{ username }}"
   when: stat_download_file.stat.exists == false
+  register: download_result
+  until: download_result is success
+  retries: 5
 
 - name: "Check if tar.gz file is already unzipped"
   ansible.builtin.stat:
@@ -44,20 +47,20 @@
   ansible.builtin.unarchive:
     src: "{{ download_path }}{{download_file_name}}"
     dest: "{{ download_path }}"
-    remote_src: yes
+    remote_src: true
   when: not binary_info.stat.exists
 
 - name: "Change owner of folder {{ download_path }}"
   ansible.builtin.file:
     path: "{{ download_path }}"
     owner: "{{ username }}"
-    recurse: yes
+    recurse: true
 
 - name: "Copy service file"
   ansible.builtin.template:
     src: node_exporter.service.j2
     dest: /etc/systemd/system/node_exporter.service
-    force: yes
+    force: true
 
 # iptables -A INPUT -p tcp --dport 9100 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
 - name: "Add rule for port 9100"
@@ -74,13 +77,13 @@
 - name: "Restart firewalld service (RedHat)"
   ansible.builtin.systemd:
     state: restarted
-    daemon_reload: yes
+    daemon_reload: true
     name: firewalld
-  when: ansible_os_family == "RedHat"
+  when: ansible_facts['os_family'] == "RedHat"
   changed_when: false
 
 - name: "Start node_exporter service"
   ansible.builtin.systemd:
     state: started
-    daemon_reload: yes
+    daemon_reload: true
     name: node_exporter

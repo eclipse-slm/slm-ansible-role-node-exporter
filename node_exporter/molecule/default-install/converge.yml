@@ -1,9 +1,9 @@
 ---
-- name: Converge - Install (ssh)
+- name: CONVERGE | INSTALL
   hosts: ssh
-  gather_facts: yes
-  become: yes
+  gather_facts: true
+  become: true
   tasks:
     - name: "Include node_exporter - state = present"
       ansible.builtin.include_role:
-        name: "node_exporter"
+        name: "../../../node_exporter"

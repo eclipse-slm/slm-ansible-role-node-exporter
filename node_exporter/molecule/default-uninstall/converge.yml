@@ -1,8 +1,8 @@
 ---
 - name: Converge - Uninstall (ssh)
   hosts: ssh
-  gather_facts: yes
-  become: yes
+  gather_facts: true
+  become: true
   vars:
     state: absent
   tasks:

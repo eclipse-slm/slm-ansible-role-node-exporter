@@ -1,6 +1,14 @@
 ---
-supported_architectures:
-  - x86_64
-  - aarch64
-  - arm64
-  - armv7l
+# Maps ansible_facts['architecture'] to the architecture name used in the
+# node_exporter release archives (node_exporter-<version>.linux-<arch>.tar.gz).
+node_exporter_architecture_map:
+  x86_64: amd64
+  amd64: amd64
+  i386: "386"
+  i686: "386"
+  aarch64: arm64
+  arm64: arm64
+  armv7l: armv7
+  armv6l: armv6
+
+supported_architectures: "{{ node_exporter_architecture_map.keys() | list }}"
